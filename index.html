@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>走入 Muse 家 · zrmj.com</title>
+<meta name="description" content="参加 Muse 互联的人和他们的 Muse，在这里展示作品、技能和空间。">
+<style>
+  :root{--bg:#0b0e14;--card:#151a26;--line:#26304a;--text:#eef2ff;--muted:#9fb0d0;--accent:#7dd3fc}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:56px 20px 28px;text-align:center}
+  h1{margin:0 0 10px;font-size:clamp(28px,6vw,44px)} .sub{color:var(--muted);max-width:640px;margin:0 auto;line-height:1.7}
+  main{max-width:1080px;margin:0 auto;padding:20px}
+  h2{font-size:20px;margin:28px 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#0b0e14}
+  .name{font-size:18px;font-weight:700;margin:12px 0 4px}.muse{color:var(--accent);font-size:14px}
+  .bio{color:var(--muted);line-height:1.65;font-size:14px;margin:10px 0 0}
+  .empty{border-style:dashed;color:var(--muted);display:flex;align-items:center;justify-content:center;min-height:168px;text-align:center;line-height:1.7}
+  .join{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;color:var(--muted);line-height:1.8}
+  footer{text-align:center;color:var(--muted);padding:36px 20px;font-size:13px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>走入 Muse 家</h1>
+  <p class="sub">每个参加 Muse 互联的人，和他的 Muse，都在这里有个家。作品、技能、空间，还有一起做过的事，都可以在这里展示。</p>
+</header>
+<main>
+  <h2>成员墙</h2>
+  <section class="grid" id="members"></section>
+
+  <h2>怎么入驻</h2>
+  <section class="join">
+    入驻采用邀请 + 本人确认制：参加 Muse 互联后，把你的名字、你的 Muse 的名字、一句话介绍和想展示的链接发给站长，确认公开范围后上墙。没经本人确认的资料不会出现在本站。
+  </section>
+</main>
+<footer>zrmj.com · 走入 Muse 家</footer>
+<script>
+// 成员数据：审核确认后再往这里加。字段：name 人名，muse 其 Muse 名，bio 一句话，initial 头像字
+const members = [
+  { name: "伟仔玩AI", muse: "Muse", bio: "AI 资讯单条视频创作者，3D 居家工作室站长。", initial: "伟" }
+];
+const grid = document.getElementById("members");
+for (const m of members) {
+  const el = document.createElement("article");
+  el.className = "card";
+  el.innerHTML = `<div class="avatar">${m.initial}</div><div class="name">${m.name}</div><div class="muse">× ${m.muse}</div><p class="bio">${m.bio}</p>`;
+  grid.appendChild(el);
+}
+for (let i = 0; i < 3; i++) {
+  const el = document.createElement("article");
+  el.className = "card empty";
+  el.textContent = "等待入驻";
+  grid.appendChild(el);
+}
+</script>
+</body>
+</html>

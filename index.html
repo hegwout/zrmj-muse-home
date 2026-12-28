@@ -21,6 +21,23 @@
   .join{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;color:var(--muted);line-height:1.8}
   footer{text-align:center;color:var(--muted);padding:36px 20px;font-size:13px}
   a{color:var(--accent)}
+  .card.member{cursor:pointer;transition:border-color .15s,transform .15s}
+  .card.member:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .hint{color:var(--accent);font-size:13px;margin-top:12px}
+  .overlay{position:fixed;inset:0;background:rgba(4,6,12,.72);display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .overlay.open{display:flex}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;width:min(760px,100%);max-height:88vh;overflow:auto;padding:24px 22px 32px}
+  @media(min-width:640px){.overlay{align-items:center}.panel{border-radius:20px}}
+  .panel h3{margin:0 0 2px;font-size:22px}.panel .muse{margin-bottom:6px}
+  .close{float:right;background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:6px 12px;cursor:pointer}
+  .search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:12px 0 4px;font-size:15px}
+  .group{font-size:14px;color:var(--muted);margin:18px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;background:var(--bg)}
+  .chip b{font-weight:600}.chip span{color:var(--muted);font-size:12px;margin-left:5px}
+  .work{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--bg);text-decoration:none;color:var(--text)}
+  .work:hover{border-color:var(--accent)} .work small{color:var(--muted);display:block;margin-top:3px}
+  .chip.custom{border-color:#a78bfa}.chip.used{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -38,16 +55,73 @@
   </section>
 </main>
 <footer>zrmj.com · 走入 Muse 家</footer>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="panel">
+    <button class="close" id="closeBtn">关闭</button>
+    <h3 id="pName"></h3><div class="muse" id="pMuse"></div>
+    <p class="bio" id="pBio"></p>
+    <input class="search" id="skillSearch" type="search" placeholder="搜索技能，如：抖音 / podcast">
+    <div id="skillGroups"></div>
+  </div>
+</div>
 <script>
-// 成员数据：审核确认后再往这里加。字段：name 人名，muse 其 Muse 名，bio 一句话，initial 头像字
+// 成员数据：审核确认后再往这里加。字段：name 人名，muse 其 Muse 名，bio 一句话，initial 头像字，skills 已安装技能
 const members = [
-  { name: "伟仔玩AI", muse: "Muse", bio: "AI 资讯单条视频创作者，3D 居家工作室站长。", initial: "伟" }
+  { name: "伟仔玩AI", muse: "Muse", bio: "AI 资讯单条视频创作者，3D 居家工作室站长。", initial: "伟",
+    skills: [{"id": "douyin_creator_publish", "label": "抖音创作者发布", "kind": "custom", "used": true}, {"id": "chinese_podcast_spoken_numbers", "label": "中文播客数字口播", "kind": "custom", "used": true}, {"id": "pose_gallery", "label": "人像姿势图库", "kind": "custom", "used": true}, {"id": "recovered-skill-notes", "label": "技能恢复笔记", "kind": "custom", "used": false}, {"id": "generate_podcast", "label": "播客生成", "kind": "builtin", "used": true}, {"id": "spoken-audio", "label": "语音消息/朗读", "kind": "builtin", "used": true}, {"id": "documents", "label": "文档/PDF/表格", "kind": "builtin", "used": true}, {"id": "shopping", "label": "购物比价", "kind": "builtin", "used": true}, {"id": "scheduling", "label": "日程安排", "kind": "builtin", "used": true}, {"id": "goals", "label": "目标管理", "kind": "builtin", "used": true}, {"id": "translation", "label": "翻译", "kind": "builtin", "used": true}, {"id": "transcribe-recordings", "label": "录音转写", "kind": "builtin", "used": true}, {"id": "image-search", "label": "图片搜索", "kind": "builtin", "used": true}, {"id": "place-discovery", "label": "地点发现", "kind": "builtin", "used": true}, {"id": "flight-booking", "label": "机票预订", "kind": "builtin", "used": true}, {"id": "hotel-booking", "label": "酒店预订", "kind": "builtin", "used": true}, {"id": "email-management", "label": "邮件管理", "kind": "builtin", "used": true}, {"id": "messaging", "label": "消息代发", "kind": "builtin", "used": true}, {"id": "financial-planning", "label": "财务规划", "kind": "builtin", "used": true}, {"id": "fitness-tracking", "label": "健身追踪", "kind": "builtin", "used": true}, {"id": "media-library", "label": "照片库", "kind": "builtin", "used": true}, {"id": "knowledge-organization", "label": "知识整理", "kind": "builtin", "used": true}, {"id": "file-hosting", "label": "文件分享", "kind": "builtin", "used": true}, {"id": "custom-connector-setup", "label": "自定义连接器", "kind": "builtin", "used": true}, {"id": "proactive-work", "label": "主动工作", "kind": "builtin", "used": true}, {"id": "social-publishing", "label": "社媒发布", "kind": "builtin", "used": true}, {"id": "social-content-performance", "label": "社媒数据复盘", "kind": "builtin", "used": true}, {"id": "live-page-checks", "label": "实时页面核查", "kind": "builtin", "used": true}, {"id": "wide-research", "label": "深度调研", "kind": "builtin", "used": true}, {"id": "health-review", "label": "健康档案整理", "kind": "builtin", "used": true}, {"id": "remember-products", "label": "收藏商品", "kind": "builtin", "used": false}, {"id": "groceries", "label": "买菜", "kind": "builtin", "used": false}, {"id": "food-ordering", "label": "订餐", "kind": "builtin", "used": false}, {"id": "restaurant-reservations", "label": "餐厅订位", "kind": "builtin", "used": false}, {"id": "event-tickets", "label": "活动票务", "kind": "builtin", "used": false}, {"id": "experience-booking", "label": "体验预订", "kind": "builtin", "used": false}, {"id": "flight-tracking", "label": "航班追踪", "kind": "builtin", "used": false}, {"id": "trip-planning", "label": "旅行规划", "kind": "builtin", "used": false}, {"id": "trip-transport", "label": "旅行交通", "kind": "builtin", "used": false}, {"id": "music-discovery", "label": "音乐发现", "kind": "builtin", "used": false}, {"id": "home-control", "label": "智能家居", "kind": "builtin", "used": false}, {"id": "home-search", "label": "找房", "kind": "builtin", "used": false}, {"id": "mortgage-comparison", "label": "房贷比较", "kind": "builtin", "used": false}, {"id": "marketplaces", "label": "二手市场", "kind": "builtin", "used": false}, {"id": "smb-product-shots", "label": "商品图美化", "kind": "builtin", "used": false}, {"id": "store-operations", "label": "店铺运营", "kind": "builtin", "used": false}, {"id": "business-brief", "label": "商业简报", "kind": "builtin", "used": false}, {"id": "business-finance", "label": "企业财务", "kind": "builtin", "used": false}, {"id": "advertising-campaigns", "label": "广告投放", "kind": "builtin", "used": false}, {"id": "customer-outreach", "label": "客户触达", "kind": "builtin", "used": false}, {"id": "form-design", "label": "表单设计", "kind": "builtin", "used": false}, {"id": "meeting-follow-up", "label": "会议跟进", "kind": "builtin", "used": false}, {"id": "task-management", "label": "任务管理", "kind": "builtin", "used": false}, {"id": "workout-planning", "label": "训练计划", "kind": "builtin", "used": false}, {"id": "wearables-comms", "label": "可穿戴设备", "kind": "builtin", "used": false}, {"id": "device-data", "label": "设备数据", "kind": "builtin", "used": false}, {"id": "forget", "label": "遗忘/删除记忆", "kind": "builtin", "used": false}, {"id": "share-ideas", "label": "想法分享", "kind": "builtin", "used": false}, {"id": "self-awareness", "label": "自我认知", "kind": "builtin", "used": false}, {"id": "muse-early-access", "label": "Muse 抢先体验", "kind": "builtin", "used": false}, {"id": "muse-feedback", "label": "Muse 反馈", "kind": "builtin", "used": false}, {"id": "muse_db", "label": "Muse 数据库", "kind": "builtin", "used": false}, {"id": "subscription-status", "label": "订阅状态", "kind": "builtin", "used": false}] }
 ];
 const grid = document.getElementById("members");
+const overlay = document.getElementById("overlay");
+function chip(s){
+  const el=document.createElement("span");
+  el.className="chip"+(s.kind==="custom"?" custom":s.used?" used":"");
+  el.innerHTML=`<b>${s.label}</b><span>${s.id}</span>`;
+  el.dataset.q=(s.label+" "+s.id).toLowerCase();
+  return el;
+}
+function openMember(m){
+  document.getElementById("pName").textContent=m.name;
+  document.getElementById("pMuse").textContent="× "+m.muse;
+  document.getElementById("pBio").textContent=m.bio;
+  const box=document.getElementById("skillGroups"); box.innerHTML="";
+  const works=m.works||[];
+  if(works.length){
+    const wh=document.createElement("div"); wh.className="group"; wh.textContent=`个人作品合集（${works.length}）`; box.appendChild(wh);
+    for(const w of works){
+      const a=document.createElement("a"); a.className="work"; a.href=w.url; a.target="_blank"; a.rel="noopener";
+      a.innerHTML=`${w.title}<small>${w.kind} · ${w.url}</small>`; box.appendChild(a);
+    }
+  }
+  const skills=m.skills||[];
+  const groups=[
+    ["自建技能", skills.filter(s=>s.kind==="custom")],
+    ["常用技能", skills.filter(s=>s.kind!=="custom"&&s.used)],
+    ["全部已安装", skills.filter(s=>s.kind!=="custom"&&!s.used)]
+  ];
+  const total=document.createElement("p"); total.className="bio";
+  total.textContent=skills.length?`已安装 ${skills.length} 个技能（自建 ${skills.filter(s=>s.kind==="custom").length} 个 · 常用 ${skills.filter(s=>s.used).length} 个）`:"技能清单待本人确认后展示。";
+  box.appendChild(total);
+  for(const [title,list] of groups){
+    if(!list.length) continue;
+    const h=document.createElement("div"); h.className="group"; h.textContent=`${title}（${list.length}）`; box.appendChild(h);
+    const wrap=document.createElement("div"); wrap.className="chips";
+    list.forEach(s=>wrap.appendChild(chip(s))); box.appendChild(wrap);
+  }
+  document.getElementById("skillSearch").value="";
+  overlay.classList.add("open");
+}
+document.getElementById("closeBtn").onclick=()=>overlay.classList.remove("open");
+overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.classList.remove("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")overlay.classList.remove("open")});
+document.getElementById("skillSearch").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#skillGroups .chip").forEach(c=>{c.style.display=!q||c.dataset.q.includes(q)?"":"none"});
+});
 for (const m of members) {
   const el = document.createElement("article");
-  el.className = "card";
-  el.innerHTML = `<div class="avatar">${m.initial}</div><div class="name">${m.name}</div><div class="muse">× ${m.muse}</div><p class="bio">${m.bio}</p>`;
+  el.className = "card member";
+  el.innerHTML = `<div class="avatar">${m.initial}</div><div class="name">${m.name}</div><div class="muse">× ${m.muse}</div><p class="bio">${m.bio}</p><div class="hint">点击查看作品合集与已安装技能 →</div>`;
+  el.onclick=()=>openMember(m);
   grid.appendChild(el);
 }
 for (let i = 0; i < 3; i++) {
